@@ -32,7 +32,7 @@ function photoEssay(){
 const cinema=[
  ['Unimed','Cerrado','Unimed','Cerrado',[[58],[59]]],
  ['Quem faz a','cidade','City','makers',[[76],[64],[66]]],
- ['Linhas e','espaços','Lines and','spaces',[[65],[61],[56]]]
+ ['Linhas e','espaços','Lines and','spaces',[[65],[56],[61]]]
 ]
 const shorts=[
  ['Portas','abertas','Open','doors',[[68],[72,75]]],
@@ -50,7 +50,7 @@ function screening(chapters){
  return chapters.map(([pt,a,en,b,rows],i)=>{
   const heading='<h2><span>'+num(i+1)+' / '+num(chapters.length)+'</span>'+t(pt,en)+' <i>'+t(a,b)+'</i></h2>'
   return '<section class="essay screening '+(chapters===cinema?'cinema':'shorts')+'">'+rows.map((row,j)=>
-   '<div class="spread '+(j===0?'opening':row.length===2?'duet':'solo')+'">'+(j===0?heading:'')+row.map(videoCard).join('')+'</div>'
+   '<div class="spread '+(j===0?'opening':row[0]===56?'divider':row.length===2?'duet':'solo')+'">'+(j===0?heading:'')+row.map(videoCard).join('')+'</div>'
   ).join('')+'</section>'
  }).join('')
 }
