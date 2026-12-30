@@ -1,0 +1,405 @@
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],num=n=>String(n).padStart(2,'0'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let en=false,filter=0,topic=0,offset=0,mode='',index=0,sequence=[]
+const t=(pt,eng)=>en?eng:pt,motion=matchMedia('(prefers-reduced-motion:reduce)'),dialog=$('dialog'),view=$('#viewer')
+const photos=['Vitor Born','Instituto Vitta Corpus','Be Serena','Be Serena','Débora Vitória','DJ Thomás','Chá revelação','Thaily Semensato','Rodolpho Rodrigo','Cointreau × Casa da Bebida','Corpo Bueno','Stephan Araújo','Teatro Goiânia','Rincon','Rincon','Copa HB20','Casa Morumbi','Casa Morumbi','Cavalo','Porsche Cup','Porsche Cup','Sousa Andrade','Vale da Lua','Voar Aviation','Parapent Formosa','Parapent Formosa','São Paulo','Natal','1008 Restaurante','Recife','Voar Aviation']
+const films=['DJ Thomás','Ulla TM','Borges Landeiro','CMO · UNA Areião','Unimed Cerrado I','Unimed Cerrado II','Copa HB20 · Uli Dias','Auro · Consciente','Débora Vitória - DNA do Goiás','DJ Vitor · Deboxe Friends','Verus Imobiliária','Epic City','Imersão UNA · Lorem','Porsche Cup · D4U','Portugal 587','Instituto de Longevidade','Ana Capri × Flamboyant','Grá Rooftop × Iódice','Llamenina','Be Serena','CICO Parapent','Vivêre Bela Vista']
+const series=[
+ ['Em','suspensão','In','flight',[[25],[26,28],[31,24]]],
+ ['Na','pista','On','track',[[21],[20,16],[14,15,30]]],
+ ['Terra','aberta','Open','land',[[23],[19,5],[7]]],
+ ['De','perto','Up','close',[[12],[8,3,4],[11,2]]],
+ ['Por','dentro','Inside','out',[[13],[17,18],[27,22]]],
+ ['Depois das','seis','After','six',[[1],[6,9],[10,29]]]
+]
+const artObserver=new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting){
+  e.target.classList.add('entered')
+  artObserver.unobserve(e.target)
+ }
+},{rootMargin:'0px 0px 60px'})
+function photoButton(n){
+ const ratio=[7,11,24,25,31].includes(n)?'3/2':n===23?'4/5':[2,3,14,15,27,29,30].includes(n)?'9/16':'2/3'
+ return '<button data-id="'+n+'" aria-label="'+esc(label(n))+'" style="aspect-ratio:'+ratio+'"><img loading="'+(n===25?'eager':'lazy')+'" decoding="async" src="site/'+n+'.jpg" alt=""></button>'
+}
+function photoEssay(){
+ return series.map(([pt,a,en,b,rows],i)=>{
+  const title='<h2><span>'+num(i+1)+' / 06</span>'+t(pt,en)+' <i>'+t(a,b)+'</i></h2>'
+  return '<section class="essay essay-'+i+'">'+rows.map((row,j)=>
+   '<div class="spread '+(j===0?'lead':row.length===3?'trio':row.length===1?'panorama':'pair')+'">'+(j===0?title:'')+row.map(photoButton).join('')+'</div>'
+  ).join('')+'</section>'
+ }).join('')
+}
+const cinema=[
+ ['Unimed','Cerrado','Unimed','Cerrado',[[58],[59]]],
+ ['Quem faz a','cidade','City','makers',[[64],[66]]],
+ ['Linhas e','espaços','Lines and','spaces',[[65],[61],[56]]]
+]
+const shorts=[
+ ['Portas','abertas','Open','doors',[[68],[72,75]]],
+ ['Outros','ângulos','New','angles',[[74],[57,62]]],
+ ['A toda','velocidade','At full','speed',[[67],[60]]],
+ ['Moda e','estilo','Fashion and','style',[[73],[70,55],[71,69]]],
+ ['Noite','adentro','After','dark',[[54],[63]]]
+]
+const sequenceOf=chapters=>chapters.flatMap(row=>row[4].flat())
+function videoCard(n){
+ const ratio=({56:'1280/270',65:'1280/546',74:'4/5',57:'718/1280'})[n]||(wide.includes(n)?'16/9':'9/16')
+ return '<button data-id="'+n+'"><span class="frame" style="aspect-ratio:'+ratio+'"><img loading="lazy" src="site/'+n+'.jpg" alt=""><span class="play" aria-hidden="true"></span></span><span class="caption">'+label(n)+'</span><small>'+credits(n)+'</small></button>'
+}
+function screening(chapters){
+ return chapters.map(([pt,a,en,b,rows],i)=>{
+  const heading='<h2><span>'+num(i+1)+' / '+num(chapters.length)+'</span>'+t(pt,en)+' <i>'+t(a,b)+'</i></h2>'
+  return '<section class="essay screening '+(chapters===cinema?'cinema':'shorts')+'">'+rows.map((row,j)=>
+   '<div class="spread '+(j===0?'opening':row.length===2?'duet':'solo')+'">'+(j===0?heading:'')+row.map(videoCard).join('')+'</div>'
+  ).join('')+'</section>'
+ }).join('')
+}
+const wide=sequenceOf(cinema),vertical=sequenceOf(shorts),pics=sequenceOf(series),groups=[wide,vertical,pics]
+const label=n=>n===53?'Patrick Araújo':n===42?t('Bastidores','Behind the scenes'):n<32?photos[n-1]:films[n-54]
+const editors={57:'Lucas Santana e Samuel',60:'Lucas Santana',62:'Ewerthon'}
+const credits=n=>editors[n]?t('Edição · '+editors[n],'Edited by · '+editors[n].replace(' e ',' and ')):
+ n===70?t('Realização','Produced by')+' · Pupila Filmes + Patrick Araújo':
+ [58,59].includes(n)?t('Produtor · Brava Filmes','Producer · Brava Filmes'):[31,24].includes(n)?t('Fotografia de frota · Brava Filmes','Fleet photography · Brava Filmes'):n===64?t('Documentário','Documentary'):n===55?t('Bastidores','Behind the scenes'):n===66?t('Cobertura de evento','Event coverage'):n>=54?t('Audiovisual','Film'):t('Fotografia','Photography')
+const reel=document.body.dataset.page==="sobre"?[25,67,31,62,12,22,21,54,73,60]:[25,67,53,62,12,22,31,21,54,73,41,60],strip=$('#strip')
+const visiblePreviews=new Set()
+function syncPreviews(){
+ const blocked=document.hidden||dialog.open||motion.matches
+ for(const v of visiblePreviews){
+  if(blocked){v.pause();if(motion.matches)v.classList.remove('live');continue}
+  if(!v.hasAttribute('src'))v.src=v.dataset.clip
+  v.muted=true
+  if(v.paused)v.play().catch(()=>v.classList.remove('live'))
+ }
+}
+const previewObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const v=entry.target
+  if(entry.isIntersecting&&entry.intersectionRatio>=.12&&v.isConnected)visiblePreviews.add(v)
+  else{visiblePreviews.delete(v);v.pause()}
+ }
+ syncPreviews()
+},{threshold:[0,.12]})
+function clearClips(root){
+ root.querySelectorAll('video').forEach(v=>{
+  previewObserver.unobserve(v);visiblePreviews.delete(v);v.pause();v.removeAttribute('src');v.load()
+ })
+}
+function watchClips(root){
+ root.querySelectorAll('button[data-id]').forEach(b=>{
+  const n=Number(b.dataset.id)
+  if(n<54)return
+  const v=document.createElement('video')
+  v.defaultMuted=true;v.muted=true;v.playsInline=true;v.loop=true;v.preload='none'
+  v.dataset.clip='site/clip'+n+'.mp4?v=hd'
+  v.setAttribute('aria-hidden','true')
+  v.onplaying=()=>v.classList.add('live')
+  v.onerror=()=>v.classList.remove('live')
+  b.querySelector('.frame img').after(v)
+  previewObserver.observe(v)
+ })
+}
+document.addEventListener('visibilitychange',syncPreviews)
+motion.addEventListener('change',syncPreviews)
+new MutationObserver(syncPreviews).observe(dialog,{attributes:true,attributeFilter:['open']})
+function hero(){
+ clearClips(strip)
+ strip.innerHTML=reel.map((n,i)=>{let k=currentPage==='index'?(i-2+cycle)%cycle:i,name=n===41?t('Palestras','Speaking'):label(n)
+ return '<button class="tile" style="--d:'+Math.abs(2-i)*.07+'s" data-id="'+n+'"><small>'+('('+num(k+1)+')')+'</small><span class="frame"><img class="'+(n===53?'portrait':'')+'" src="site/'+n+'.jpg" alt=""></span><span class="caption">'+name+'</span></button>'}).join('')
+ place();watchClips(strip)
+ all('.tile').forEach(el=>el.onclick=()=>{let n=+el.dataset.id;if([53,41].includes(n))location.assign('sobre.html');else show(n,reel.filter(x=>![53,41].includes(x)))})
+}
+const cycle=reel.length
+let velocity=0,touching=false,onscreen=false,raf=0,lastTick=0
+function place(){
+ const w=strip.clientWidth,small=w<=750,base=w*(small?.359:.16904),gap=w*(small?.03:.014),extra=base*(small?.25:.2)
+ strip.style.height=Math.ceil((base+extra)/(small?.63:.72)+80)+'px'
+ for(let k=0;k<cycle;k++){
+  const el=strip.children[k]
+  const d=((k-2-offset)%cycle+cycle)%cycle
+  const x=d>=cycle/2?d-cycle:d,r=Math.abs(x),zoom=Math.max(0,1-r)
+  const width=base+extra*zoom
+  const left=w/2+x*(base+gap)+Math.sign(x)*extra*Math.min(1,r)/2-width/2
+  const y=w*(small?.12:.032)*Math.min(2,r)
+  el.style.width=width+'px'
+  el.style.translate=left+'px '+y+'px'
+  el.inert=left+width<1||left>w-1
+  el.classList.toggle('side',small&&r>.55)
+ }
+}
+function canRun(){
+ return !document.hidden&&!dialog.open&&onscreen&&!touching&&!motion.matches
+}
+function wake(){
+ if(!canRun()){cancelAnimationFrame(raf);raf=0;lastTick=0;return}
+ if(!raf)raf=requestAnimationFrame(tick)
+}
+function tick(now){
+ raf=0
+ if(!canRun()){lastTick=0;return}
+ if(velocity){
+  const dt=lastTick?Math.min(50,now-lastTick):0
+  const decay=Math.exp(-dt/190)
+  offset+=velocity*190*(1-decay)
+  velocity*=decay
+  if(Math.abs(velocity)<.00005)velocity=0
+ }else if(lastTick)offset+=Math.min(70,now-lastTick)/12500
+ offset=(offset+cycle)%cycle
+ lastTick=now;place();wake()
+}
+if(strip){
+let drag=null,blockTap=false
+strip.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return
+ blockTap=false
+ const w=strip.clientWidth
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,time:e.timeStamp,
+  stride:w*(w<=750?.389:.18304),origin:offset,speed:0,moved:false}
+ velocity=0;touching=true;wake()
+})
+strip.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ const dx=drag.x-e.clientX
+ if(!drag.moved){
+  if(Math.abs(dx)<3||Math.abs(dx)<Math.abs(e.clientY-drag.y))return
+  drag.moved=true;blockTap=true
+  strip.setPointerCapture(e.pointerId)
+ }
+ const dt=Math.max(1,e.timeStamp-drag.time)
+ const speed=(drag.last-e.clientX)/drag.stride/dt
+ drag.speed=dt>80?speed:.55*drag.speed+.45*speed
+ drag.last=e.clientX;drag.time=e.timeStamp
+ offset=((drag.origin+dx/drag.stride)%cycle+cycle)%cycle
+ place()
+})
+function endDrag(e){
+ if(!drag||drag.id!==e.pointerId)return
+ if(drag.moved&&e.type==='pointerup'&&!motion.matches&&e.timeStamp-drag.time<75)
+  velocity=Math.max(-.012,Math.min(.012,drag.speed))
+ drag=null;touching=false;wake()
+}
+for(const evt of ['pointerup','pointercancel'])window.addEventListener(evt,endDrag)
+strip.addEventListener('click',e=>{
+ if(blockTap&&e.detail){e.preventDefault();e.stopPropagation()}
+},true)
+strip.addEventListener('dragstart',e=>e.preventDefault())
+motion.addEventListener('change',()=>{velocity=0;wake()})
+document.addEventListener('visibilitychange',wake)
+new MutationObserver(wake).observe(dialog,{attributes:true,attributeFilter:['open']})
+new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;wake()}).observe(strip)
+window.addEventListener('resize',place)
+// Trackpads already deliver momentum. Move by the actual distance, not one card per event.
+let wheelFrame=0
+function trackpad(event){
+ if(dialog.open||event.ctrlKey||event.metaKey||event.defaultPrevented)return
+ const dx=event.deltaX
+ if(!dx||Math.abs(dx)<=Math.abs(event.deltaY))return
+ if(event.cancelable)event.preventDefault()
+ const w=strip.clientWidth
+ if(!w)return
+ const pixels=dx*(event.deltaMode===1?16:event.deltaMode===2?w:1)
+ const stride=w*(w<=750?.389:.18304)
+ velocity=0
+ offset=((offset+pixels/stride)%cycle+cycle)%cycle
+ 
+ if(!wheelFrame)wheelFrame=requestAnimationFrame(()=>{wheelFrame=0;place();wake()})
+}
+strip.addEventListener('wheel',trackpad,{passive:false})
+}
+function tabs(sel,list,active,cb){$(sel).innerHTML=list.map((x,i)=>'<button aria-pressed="'+(active===i)+'" class="'+(active===i?'active':'')+'">'+x+'</button>').join('');all(sel+' button').forEach((b,i)=>b.onclick=()=>cb(i))}
+function works(){
+ artObserver.disconnect()
+ clearClips($('#grid'))
+ tabs('#filters',t(['Filmes','Verticais','Fotografia'],['Films','Vertical','Photography']),filter,i=>{filter=i;works()})
+ let group=groups[filter]
+ $('#grid').classList.add('essay-mode')
+ $('#grid').innerHTML=filter===2?photoEssay():screening(filter===0?cinema:shorts)
+ all('#grid button').forEach(b=>b.onclick=()=>show(+b.dataset.id,group))
+ all('#grid .spread').forEach(el=>artObserver.observe(el))
+ if(filter!==2)watchClips($('#grid'))
+}
+function categories(){return t(['Notícias','Trabalhos','Bastidores'],['News','Projects','Behind the scenes'])}
+function coverOf(p){return /^data:image\/(jpeg|png|webp);base64,/.test(p.cover)?esc(p.cover):'site/'+Number(p.image)+'.jpg'}
+function blog(){
+ let types=[...new Set(posts.map(p=>p.type))].sort()
+ tabs('#topics',[t('Todos','All'),...types.map(i=>categories()[i])],topic,i=>{topic=i;blog()})
+ $('#posts').innerHTML=posts.map((p,i)=>topic&&p.type!==types[topic-1]?'':'<button class="post" data-index="'+i+'"><span class="frame"><img loading="lazy" src="'+coverOf(p)+'" alt=""></span><small>'+categories()[p.type]+(p.date?'<br>'+esc(p.date):'')+'</small><span>'+esc(en&&p.en||p.title)+'</span></button>').join('')
+ all('.post').forEach(b=>b.onclick=()=>location.assign('blog.html?post='+encodeURIComponent(posts[b.dataset.index].id)))
+}
+const currentPage=document.body.dataset.page
+const query=new URLSearchParams(location.search)
+if(currentPage==='index'&&/^#(sobre|trabalhos|blog|contato)(\/[^/]+)?$/.test(location.hash)){
+ const [page,id]=location.hash.slice(1).split('/')
+ location.replace(page+'.html'+(id?'?post='+encodeURIComponent(id):''))
+}
+function readPost(){
+ const p=posts.find(x=>x.id===query.get('post'))
+ if(!p){blog();return}
+ document.title=(en&&p.en||p.title)+' — Patrick Araújo'
+ $('#blog').innerHTML='<a class="backblog go-back" href="blog.html">'+t('Voltar ao blog','Back to blog')+'</a>'+'<article><small>'+categories()[p.type]+' / Patrick Araújo</small><h1>'+esc(en&&p.en||p.title)+'</h1><img src="'+coverOf(p)+'" alt=""><p>'+esc(en&&p.english||p.body)+'</p>'+(p.extra?'<img src="site/'+Number(p.extra)+'.jpg" alt="">':'')+(p.video?'<video controls playsinline preload="none" poster="site/'+p.video+'.jpg" style="width:100%" src="site/'+p.video+'.mp4"></video>':'')+'</article>'
+}
+function note(n){
+ const info=[
+ [[58,59],t('Fui produtor desta campanha da Unimed Cerrado. Éramos cerca de 30 pessoas no set.','I worked as a producer on this Unimed Cerrado campaign. There were about 30 of us on set.'),'unimed'],
+ [[24,31],t('Fotografei a frota da Voar nos hangares de Goiânia, Brasília e Congonhas.','I photographed the Voar fleet in hangars in Goiânia, Brasília and Congonhas.'),'voar'],
+ [[16,60],t('Cobertura da Copa Hyundai HB20 em Goiânia, acompanhando o piloto Uli Dias.','Coverage of the Hyundai HB20 Cup in Goiânia, following driver Uli Dias.')],
+ [[20,21,67],t('Na pista e nos boxes da Porsche Cup Brasil, em Goiânia.','On track and in the pits at the Porsche Cup Brasil in Goiânia.')],
+ [[66],t('Uma das imersões da Lorem Educação para profissionais do mercado imobiliário.','One of Lorem Educação’s immersive events for real estate professionals.')],
+ [[55],t('Um olhar para o trabalho de captação nos bastidores da Ulla.','A look at the filming process behind the scenes at Ulla.')]]
+ const found=info.find(row=>row[0].includes(n))
+ if(!found)return ''
+ let post=posts.find(p=>p.id===found[2])
+ return '<p class="detail">'+found[1]+(post?' <a class="go-out" href="blog.html?post='+post.id+'">'+t('Ler no blog','Read the story')+'</a>':'')+'</p>'
+}
+let swipe=null,ignoreClick=false,track=null,settling=null
+const neighbor=d=>(index+d+sequence.length)%sequence.length
+function cover(d){
+ const n=sequence[neighbor(d)],img=new Image()
+ img.alt=label(n);img.src='site/'+n+'.jpg'
+ img.style.left=d*100+'%'
+ img.setAttribute('aria-hidden','true')
+ return img
+}
+function activate(el,n){
+ el.removeAttribute('aria-hidden')
+ if(n<54)return el
+ const video=document.createElement('video')
+ video.controls=true;video.playsInline=true
+ video.poster=el.src;video.src='site/'+n+'.mp4'
+ video.style.left=el.style.left
+ el.replaceWith(video)
+ video.play().catch(()=>{})
+ return video
+}
+function caption(){
+ const n=sequence[index]
+ view.querySelector('.bar span').textContent=label(n)
+ view.querySelector('small').textContent=credits(n)
+ view.querySelector('.detail')?.remove()
+ view.insertAdjacentHTML('beforeend',note(n))
+ dialog.scrollTop=0
+}
+function show(n,group){
+ mode='work';sequence=group;index=group.indexOf(n)
+ view.innerHTML='<div class="stage"><div class="track"></div></div><div class="bar"><button aria-label="Anterior" class="previous"></button><span></span><button aria-label="Próximo" class="next"></button></div><small></small>'
+ track=view.querySelector('.track')
+ track.append(cover(-1),cover(0),cover(1))
+ if(!dialog.open)dialog.showModal()
+ activate(track.children[1],n)
+ caption()
+ all('#viewer button').forEach((b,i)=>b.onclick=()=>step(i?1:-1))
+}
+function step(d){
+ if(mode!=='work'||settling||swipe)return
+ const start=track.style.transform||'translate3d(0,0,0)'
+ if(d){
+  track.querySelector('video')?.pause()
+  index=neighbor(d)
+  activate(track.children[1+d],sequence[index])
+ }
+ const anim=settling=track.animate([{transform:start},{transform:'translate3d('+(-100*d)+'%,0,0)'}],
+  {duration:motion.matches?0:d?245:190,easing:'cubic-bezier(.22,.72,.25,1)',fill:'forwards'})
+ anim.onfinish=()=>{
+  if(settling!==anim)return
+  if(d){
+   const current=track.children[1+d]
+   for(const el of [...track.children])if(el!==current)el.remove()
+   current.style.left='0%'
+   track.prepend(cover(-1));track.append(cover(1))
+   caption()
+  }
+  track.style.transform=''
+  settling=null;anim.cancel()
+ }
+}
+view.addEventListener('pointerdown',e=>{
+ ignoreClick=false
+ if(!e.isPrimary||e.button!==0||settling||mode!=='work'||e.target.closest('button,a'))return
+ if(e.target.tagName==='VIDEO'&&e.clientY>e.target.getBoundingClientRect().bottom-56)return
+ swipe={media:!!e.target.closest('.stage'),scroll:dialog.scrollTop,id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,time:e.timeStamp,speed:0,width:track.clientWidth}
+})
+view.addEventListener('pointermove',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return
+ const dx=e.clientX-swipe.x,x=Math.abs(dx),y=Math.abs(e.clientY-swipe.y)
+ if(!swipe.active){
+  if(y>8&&y>x*1.2){
+   if(!swipe.media){swipe=null;return}
+   swipe.vertical=true
+   swipe.last=swipe.y
+   swipe.scrolling=swipe.scroll>1||e.clientY<swipe.y
+  }else if(x<5||x<y*1.2)return
+  swipe.active=ignoreClick=true
+  view.setPointerCapture(e.pointerId)
+ }
+ const dt=Math.max(1,e.timeStamp-swipe.time)
+ if(swipe.vertical){
+  swipe.speed=(e.clientY-swipe.last)/dt
+  swipe.last=e.clientY;swipe.time=e.timeStamp
+  const dy=e.clientY-swipe.y
+  if(swipe.scrolling){dialog.scrollTop=swipe.scroll-dy;return}
+  const distance=Math.max(0,dy)
+  dialog.style.transform='translate3d(0,'+distance+'px,0)'
+  dialog.style.opacity=String(Math.max(.4,1-distance/dialog.clientHeight))
+  return
+ }
+ swipe.speed=(e.clientX-swipe.last)/dt
+ swipe.last=e.clientX;swipe.time=e.timeStamp
+ const shift=Math.max(-swipe.width,Math.min(swipe.width,dx))
+ track.style.transform='translate3d('+shift+'px,0,0)'
+})
+function release(e){
+ if(!swipe||swipe.id!==e.pointerId)return
+ const s=swipe;swipe=null
+ if(!s.active)return
+ if(s.vertical){
+  if(s.scrolling)return
+  const dy=e.clientY-s.y
+  const flick=dy>35&&e.timeStamp-s.time<90&&s.speed>.55
+  const close=e.type==='pointerup'&&(dy>Math.min(115,dialog.clientHeight*.15)||flick)
+  const anim=settling=dialog.animate([
+   {transform:dialog.style.transform,opacity:dialog.style.opacity},
+   {transform:close?'translateY(100%)':'translateY(0)',opacity:close?0:1}
+  ],{duration:motion.matches?0:close?220:180,easing:'ease-out',fill:'forwards'})
+  anim.onfinish=()=>{
+   if(anim!==settling)return
+   settling=null;anim.cancel()
+   dialog.style.transform=dialog.style.opacity=''
+   if(close)dialog.close()
+  }
+  return
+ }
+ const dx=e.clientX-s.x
+ const flick=e.timeStamp-s.time<90&&Math.abs(dx)>22&&s.speed*Math.sign(dx)>.4
+ const commit=e.type==='pointerup'&&(Math.abs(dx)>Math.min(110,s.width*.22)||flick)
+ step(commit?-Math.sign(dx):0)
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,e=>{
+ if(type!=='lostpointercapture'||e.target===view)release(e)
+})
+view.addEventListener('click',e=>{
+ if(ignoreClick&&e.detail){e.preventDefault();e.stopPropagation()}
+},true)
+view.addEventListener('dragstart',e=>e.preventDefault())
+dialog.addEventListener('cancel' ,e=>{e.preventDefault();dismiss()})
+function dismiss(){
+ if(motion.matches)return dialog.close()
+ dialog.animate([{clipPath:'inset(0)'},{clipPath:'inset(0 0 100% 0)'}],{duration:290,easing:'ease-in-out'}).finished.then(()=>dialog.close())
+}
+dialog.onclose=()=>{dialog.style.transform=dialog.style.opacity="";settling?.cancel();settling=null;swipe=null;track=null;view.querySelector('video')?.pause();view.replaceChildren();mode=''}
+$('#close').onclick=dismiss;dialog.onclick=e=>{if(e.target===view)dismiss()}
+document.addEventListener('keydown',e=>{if(dialog.open&&e.target.tagName!=='VIDEO'&&['ArrowRight','ArrowLeft'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)})
+
+function render(){
+ if(strip)hero()
+ if($('#grid'))works()
+ if($('#blog'))readPost()
+}
+all('[data-en]').forEach(el=>el.dataset.pt=el.innerHTML)
+$('#lang').onclick=()=>{en=!en;document.documentElement.lang=en?'en':'pt-BR';document.title=currentPage==='index'?'Patrick Araújo':'Patrick Araújo — '+({sobre:t('Sobre','About'),trabalhos:t('Trabalhos','Work'),blog:'Blog',contato:t('Contato','Contact')})[currentPage];try{sessionStorage.setItem('pa-language',en?'en':'pt')}catch{}$('#lang').innerHTML=en?'<b>PT /</b> EN':'PT <b>/ EN</b>';all('[data-en]').forEach(el=>el.innerHTML=en?el.dataset.en:el.dataset.pt);render()}
+if($('#grid')){
+ const initialTab=new URLSearchParams(location.search).get('aba')
+ filter=Math.max(0,['filmes','verticais','fotografia'].indexOf(initialTab))
+}
+let savedLang;try{savedLang=sessionStorage.getItem('pa-language')}catch{}
+if(savedLang==='en')$('#lang').click();else render()
+let io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');io.unobserve(e.target)}}),{rootMargin:'0px 0px 60px'})
+all('.reveal').forEach(el=>{if(!motion.matches)el.classList.add('waiting');io.observe(el)})

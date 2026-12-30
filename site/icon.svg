@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>PA.</title>
+<rect width="64" height="64" rx="12" fill="#efefed"/>
+<path fill="#111" fill-rule="evenodd" d="M4 49V15H18C35 15 35 37 18 37H11V49ZM11 21V31H18C25 31 25 21 18 21ZM23 49L35 15H43L55 49H47.5L45 42H32.8L30.5 49ZM35 36H43L39 23Z"/>
+<circle cx="59" cy="45.5" r="3.5" fill="#ef4627"/>
+</svg>

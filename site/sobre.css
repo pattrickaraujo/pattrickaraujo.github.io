@@ -1,0 +1,26 @@
+.route{margin:5vw 2vw 6vw 1vw;border-left:1px solid #bbb}
+.stop{position:relative;padding:0 0 10vw 5vw;display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:start}
+.stop:last-child{padding-bottom:0}
+.stop:before{content:"";position:absolute;left:-6px;top:5px;width:11px;height:11px;background:var(--red);border-radius:50%;box-shadow:0 0 0 5px var(--bg)}
+.stop small{font:14px H;letter-spacing:.07em;text-transform:uppercase}
+#sobre .stop :is(h1,h2){font:normal clamp(54px,6.6vw,150px)/.95 H;letter-spacing:-.045em;text-align:left;margin:2.2vw 0;word-spacing:0;text-wrap:balance}
+.stop p{font:clamp(18px,1.53vw,27px)/1.36 R,Arial;letter-spacing:-.012em;margin-top:.85em;text-wrap:pretty}
+.album{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.album img{display:block;width:100%;height:auto}
+.album img:first-child{grid-column:1/-1}
+#patrick .album{display:block;position:relative;padding-bottom:4vw}
+#patrick img:first-child{width:76%;margin-left:auto}
+#patrick img+img{width:45%;position:absolute;left:0;bottom:0;border:6px solid var(--bg)}
+#comeco .album{width:76%;margin:auto}
+#brava img{grid-column:1/-1;width:85%}
+#brava img+img{justify-self:end}
+#hoje img+img{aspect-ratio:2/3;object-fit:cover}
+@media(max-width:750px){
+.route{margin:12vw 1vw 16vw 2vw}
+.stop{display:block;padding:0 0 17vw 6vw}
+#sobre .stop :is(h1,h2){font-size:13vw;margin:6vw 0}
+.stop small{font-size:12px}
+.stop .album,#comeco .album{margin-top:7vw;gap:3vw}
+#patrick .album{padding-bottom:9vw}
+#brava img{width:96%}
+}
