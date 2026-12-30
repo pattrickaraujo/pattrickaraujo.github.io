@@ -145,11 +145,11 @@ body[data-page=index] .tile:is(:hover,:focus-visible) .frame{opacity:1}
 .cinema .solo button{width:74%}
 .cinema .solo{justify-content:flex-end}
 .cinema:nth-child(even) .solo{justify-content:flex-start}
-.cinema:first-child .opening,.cinema .divider{display:block;margin-inline:-7vw}
-.cinema:first-child .opening h2{margin:0 7vw 3vw;display:flex;align-items:baseline;gap:.22em}
-.cinema:first-child h2 span{margin:0 auto 0 0;align-self:center}
-.cinema:first-child .opening button,.cinema .divider button{width:100%}
-.cinema:first-child .opening :is(.caption,small),.cinema .divider :is(.caption,small){margin-inline:7vw}
+.cinema.unimed .opening,.cinema .divider{display:block;margin-inline:-7vw}
+.cinema.unimed .opening h2{margin:0 7vw 3vw;display:flex;align-items:baseline;gap:.22em}
+.cinema.unimed h2 span{margin:0 auto 0 0;align-self:center}
+.cinema.unimed .opening button,.cinema .divider button{width:100%}
+.cinema.unimed .opening :is(.caption,small),.cinema .divider :is(.caption,small){margin-inline:7vw}
 .shorts .opening button{width:min(38%,45vh)}
 .shorts .duet{justify-content:center;align-items:flex-start;gap:7vw}
 .shorts .duet button{width:35%}
@@ -163,8 +163,8 @@ body[data-page=index] .tile:is(:hover,:focus-visible) .frame{opacity:1}
  .screening .opening{flex-direction:column;align-items:flex-start;gap:7vw}
  .screening:nth-child(even) .opening{flex-direction:column}
  .screening h2 i{display:inline}
- .cinema:first-child .opening,.cinema .divider{margin-inline:-5vw}
- .cinema:first-child .opening h2{margin:0 5vw 5vw;font-size:8.5vw}
+ .cinema.unimed .opening,.cinema .divider{margin-inline:-5vw}
+ .cinema.unimed .opening h2{margin:0 5vw 5vw;font-size:8.5vw}
  .cinema .opening button{width:100%}
  .cinema .solo button{width:87%}
  .shorts .opening button{width:76%;align-self:flex-end}
