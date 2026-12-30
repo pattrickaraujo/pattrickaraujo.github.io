@@ -19,7 +19,6 @@ h1,h2,.post>span:last-child,.caption,.screening .caption{letter-spacing:-.045em;
 @media(max-width:590px){.hero .bar a{display:none}}
 
 #strip,html:has(#strip:hover){overscroll-behavior-x:none}
-@view-transition{navigation:auto}
 @media(prefers-reduced-motion:no-preference){::view-transition-old(root){animation:exitPage .19s ease-in both}::view-transition-new(root){animation:enterPage .35s ease-out both}}
 @keyframes exitPage{to{opacity:0;transform:translateY(-8px)}}@keyframes enterPage{from{opacity:0;transform:translateY(15px)}}
 header{position:sticky;top:0;background:var(--bg);z-index:4}
@@ -186,3 +185,16 @@ body[data-page=index] .tile:is(:hover,:focus-visible) .frame{opacity:1}
  #trabalhos .intro-long{display:none}
  #trabalhos .intro-short{display:inline}
 }
+
+/* Contraste de texto sobre o fundo claro. Os detalhes da marca mantêm o laranja original. */
+:root{--ink-orange:#c73418}
+.active,#strip .tile[data-id="53"] small,
+header :is(nav a,.right a,#lang):hover,
+.hero :is(.bar a,.tile):hover,.endnav a:hover,
+:is(#filters,#topics) button:hover,#blog a:hover,
+#grid .essay:nth-child(odd) button:hover{color:var(--ink-orange)}
+#grid .essay:nth-child(even) button:hover,.social a:hover,.go-home:hover{color:#ff836c}
+#grid .screening button:hover small{opacity:1}
+#lang b{opacity:.65}
+#lang:hover b{opacity:1}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

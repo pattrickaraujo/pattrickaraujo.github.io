@@ -17,9 +17,10 @@ const artObserver=new IntersectionObserver(entries=>{
   artObserver.unobserve(e.target)
  }
 },{rootMargin:'0px 0px 60px'})
+const photoAlt=n=>fotos[n]?.[+en] || label(n)
 function photoButton(n){
  const ratio=[7,11,24,25,31].includes(n)?'3/2':n===23?'4/5':[2,3,14,15,27,29,30].includes(n)?'9/16':'2/3'
- return '<button data-id="'+n+'" aria-label="'+esc(label(n))+'" style="aspect-ratio:'+ratio+'"><img loading="'+(n===25?'eager':'lazy')+'" decoding="async" src="site/'+n+'.jpg" alt=""></button>'
+ return '<button data-id="'+n+'" aria-label="'+esc(label(n)+' · '+photoAlt(n))+'" style="aspect-ratio:'+ratio+'"><img loading="'+(n===25?'eager':'lazy')+'" decoding="async" src="site/'+n+'.jpg" alt="'+esc(photoAlt(n))+'"></button>'
 }
 function photoEssay(){
  return series.map(([pt,a,en,b,rows],i)=>{
@@ -55,7 +56,8 @@ function screening(chapters){
  }).join('')
 }
 const wide=sequenceOf(cinema),vertical=sequenceOf(shorts),pics=sequenceOf(series),groups=[wide,vertical,pics]
-const label=n=>n===53?'Patrick Araújo':n===42?t('Bastidores','Behind the scenes'):n<32?photos[n-1]:films[n-54]
+const englishLabels={7:'Gender reveal',17:'Morumbi House',18:'Morumbi House',19:'Horse',60:'HB20 Cup · Uli Dias',66:'UNA Workshop · Lorem'}
+const label=n=>en&&englishLabels[n]?englishLabels[n]:n===53?'Patrick Araújo':n===42?t('Bastidores','Behind the scenes'):n<32?photos[n-1]:films[n-54]
 const editors={57:'Lucas Santana e Samuel',60:'Lucas Santana',62:'Ewerthon'}
 const credits=n=>n===76?t('Centro de convenções · Brava Filmes','Convention center · Brava Filmes'):editors[n]?t('Edição · '+editors[n],'Edited by · '+editors[n].replace(' e ',' and ')):
  n===70?t('Realização','Produced by')+' · Pupila Filmes + Patrick Araújo':
@@ -164,7 +166,7 @@ new MutationObserver(syncPreviews).observe(dialog,{attributes:true,attributeFilt
 function hero(){
  clearClips(strip)
  strip.innerHTML=reel.map((n,i)=>{let k=currentPage==='index'?(i-2+cycle)%cycle:i,name=n===41?t('Palestras','Speaking'):label(n)
- return '<button class="tile" style="--d:'+Math.abs(2-i)*.07+'s" data-id="'+n+'"><small>'+('('+num(k+1)+')')+'</small><span class="frame"><img class="'+(n===53?'portrait':'')+'" src="site/'+n+'.jpg" alt=""></span><span class="caption">'+name+'</span></button>'}).join('')
+ return '<button class="tile" aria-label="'+esc(name+(fotos[n]?' · '+photoAlt(n):'')+([41,53].includes(n)?t(' · Sobre',' · About'):''))+'" style="--d:'+Math.abs(2-i)*.07+'s" data-id="'+n+'"><small>'+('('+num(k+1)+')')+'</small><span class="frame"><img class="'+(n===53?'portrait':'')+'" src="site/'+n+'.jpg" alt="'+(fotos[n]?esc(photoAlt(n)):'')+'"></span><span class="caption">'+name+'</span></button>'}).join('')
  place();watchClips(strip)
  all('.tile').forEach(el=>el.onclick=()=>{let n=+el.dataset.id;if([53,41].includes(n))location.assign('sobre.html');else show(n,reel.filter(x=>![53,41].includes(x)))})
 }
@@ -265,7 +267,13 @@ function trackpad(event){
 }
 strip.addEventListener('wheel',trackpad,{passive:false})
 }
-function tabs(sel,list,active,cb){$(sel).innerHTML=list.map((x,i)=>'<button aria-pressed="'+(active===i)+'" class="'+(active===i?'active':'')+'">'+x+'</button>').join('');all(sel+' button').forEach((b,i)=>b.onclick=()=>cb(i))}
+function tabs(sel,list,active,cb){
+ const root=$(sel)
+ const restore=root.contains(document.activeElement) && document.activeElement.matches(':focus-visible')
+ root.innerHTML=list.map((x,i)=>'<button aria-pressed="'+(active===i)+'" class="'+(active===i?'active':'')+'">'+x+'</button>').join('')
+ all(sel+' button').forEach((b,i)=>b.onclick=()=>cb(i))
+ if(restore)root.children[active].focus({preventScroll:true})
+}
 function works(){
  artObserver.disconnect()
  clearClips($('#grid'))
@@ -277,13 +285,15 @@ function works(){
  all('#grid .spread').forEach(el=>artObserver.observe(el))
  if(filter!==2)watchClips($('#grid'))
 }
-function categories(){return t(['Notícias','Trabalhos','Bastidores'],['News','Projects','Behind the scenes'])}
-function coverOf(p){return /^data:image\/(jpeg|png|webp);base64,/.test(p.cover)?esc(p.cover):'site/'+Number(p.image)+'.jpg'}
+// Os links estáticos permitem abrir os textos mesmo sem JavaScript.
+// Rascunhos recém-salvos ainda funcionam antes da geração do HTML.
+const articleLinks=new Map(all('#posts a[data-post]').map(a=>[a.dataset.post,a.getAttribute('href')]))
 function blog(){
- let types=[...new Set(posts.map(p=>p.type))].sort()
- tabs('#topics',[t('Todos','All'),...types.map(i=>categories()[i])],topic,i=>{topic=i;blog()})
- $('#posts').innerHTML=posts.map((p,i)=>topic&&p.type!==types[topic-1]?'':'<button class="post" data-index="'+i+'"><span class="frame"><img loading="lazy" src="'+coverOf(p)+'" alt=""></span><small>'+categories()[p.type]+(p.date?'<br>'+esc(p.date):'')+'</small><span>'+esc(en&&p.en||p.title)+'</span></button>').join('')
- all('.post').forEach(b=>b.onclick=()=>location.assign('blog.html?post='+encodeURIComponent(posts[b.dataset.index].id)))
+ const types=[...new Set(posts.map(p=>p.type))].sort()
+ tabs('#topics',[t('Todos','All'),...types.map(i=>journal.categories(en)[i])],topic,i=>{topic=i;blog()})
+ $('#posts').innerHTML=posts.filter(p=>!topic||p.type===types[topic-1]).map(p=>
+  journal.card(p,en,articleLinks.get(p.id)||'blog.html?post='+encodeURIComponent(p.id))
+ ).join('')
 }
 const currentPage=document.body.dataset.page
 const query=new URLSearchParams(location.search)
@@ -292,10 +302,15 @@ if(currentPage==='index'&&/^#(sobre|trabalhos|blog|contato)(\/[^/]+)?$/.test(loc
  location.replace(page+'.html'+(id?'?post='+encodeURIComponent(id):''))
 }
 function readPost(){
- const p=posts.find(x=>x.id===query.get('post'))
- if(!p){blog();return}
- document.title=(en&&p.en||p.title)+' — Patrick Araújo'
- $('#blog').innerHTML='<a class="backblog go-back" href="blog.html">'+t('Voltar ao blog','Back to blog')+'</a>'+'<article><small>'+categories()[p.type]+' / Patrick Araújo</small><h1>'+esc(en&&p.en||p.title)+'</h1><img src="'+coverOf(p)+'" alt=""><p>'+esc(en&&p.english||p.body)+'</p>'+(p.extra?'<img src="site/'+Number(p.extra)+'.jpg" alt="">':'')+(p.video?'<video controls playsinline preload="none" poster="site/'+p.video+'.jpg" style="width:100%" src="site/'+p.video+'.mp4"></video>':'')+'</article>'
+ const id=document.body.dataset.post || query.get('post')
+ if(!document.body.dataset.post && articleLinks.has(id)){
+  location.replace(articleLinks.get(id)+location.hash)
+  return
+ }
+ const p=posts.find(x=>x.id===id)
+ if(!p){if($('#posts'))blog();return}
+ document.title=journal.title(p,en)+' · Patrick Araújo'
+ $('#blog').innerHTML=journal.article(p,en)
 }
 function note(n){
  const info=[
@@ -308,13 +323,13 @@ function note(n){
  const found=info.find(row=>row[0].includes(n))
  if(!found)return ''
  let post=posts.find(p=>p.id===found[2])
- return '<p class="detail">'+found[1]+(post?' <a class="go-out" href="blog.html?post='+post.id+'">'+t('Ler no blog','Read the story')+'</a>':'')+'</p>'
+ return '<p class="detail">'+found[1]+(post?' <a class="go-out" href="'+journal.url(post.id)+'">'+t('Ler no blog','Read the story')+'</a>':'')+'</p>'
 }
 let swipe=null,ignoreClick=false,track=null,settling=null
 const neighbor=d=>(index+d+sequence.length)%sequence.length
 function cover(d){
  const n=sequence[neighbor(d)],img=new Image()
- img.alt=label(n);img.src='site/'+n+'.jpg'
+ img.alt=photoAlt(n);img.src='site/'+n+'.jpg'
  img.style.left=d*100+'%'
  img.setAttribute('aria-hidden','true')
  return img
@@ -324,6 +339,7 @@ function activate(el,n){
  if(n<54)return el
  const video=document.createElement('video')
  video.controls=true;video.playsInline=true
+ video.setAttribute('aria-label',label(n))
  video.poster=el.src;video.src='site/'+n+'.mp4'
  video.style.left=el.style.left
  el.replaceWith(video)
@@ -333,6 +349,7 @@ function activate(el,n){
 function caption(){
  const n=sequence[index]
  view.querySelector('.bar span').textContent=label(n)
+ view.querySelector('[role="status"]').textContent=(index+1)+t(' de ',' of ')+sequence.length+' · '+label(n)+(fotos[n]?' · '+photoAlt(n):'')
  view.querySelector('small').textContent=credits(n)
  view.querySelector('.detail')?.remove()
  view.insertAdjacentHTML('beforeend',note(n))
@@ -340,7 +357,7 @@ function caption(){
 }
 function show(n,group){
  mode='work';sequence=group;index=group.indexOf(n)
- view.innerHTML='<div class="stage"><div class="track"></div></div><div class="bar"><button aria-label="Anterior" class="previous"></button><span></span><button aria-label="Próximo" class="next"></button></div><small></small>'
+ view.innerHTML='<div class="stage"><div class="track"></div></div><div class="bar"><button aria-label="'+t('Anterior','Previous')+'" class="previous"></button><span></span><button aria-label="'+t('Próximo','Next')+'" class="next"></button></div><small></small><span class="sr-only" role="status" aria-atomic="true"></span>'
  track=view.querySelector('.track')
  track.append(cover(-1),cover(0),cover(1))
  if(!dialog.open)dialog.showModal()
@@ -453,13 +470,30 @@ function render(){
  if($('#grid'))works()
  if($('#blog'))readPost()
 }
-all('[data-en]').forEach(el=>el.dataset.pt=el.innerHTML)
-$('#lang').onclick=()=>{en=!en;document.documentElement.lang=en?'en':'pt-BR';document.title=currentPage==='index'?'Patrick Araújo':'Patrick Araújo — '+({sobre:t('Sobre','About'),trabalhos:t('Trabalhos','Work'),blog:'Blog',contato:t('Contato','Contact')})[currentPage];try{sessionStorage.setItem('pa-language',en?'en':'pt')}catch{}$('#lang').innerHTML=en?'<b>PT /</b> EN':'PT <b>/ EN</b>';all('[data-en]').forEach(el=>el.innerHTML=en?el.dataset.en:el.dataset.pt);render()}
+const pageTitle=document.title,description=$('meta[name="description"]'),descriptionPT=description.content
+all('body [data-en]').forEach(el=>el.dataset.pt=el.innerHTML)
+function localize(){
+ document.documentElement.lang=en?'en':'pt-BR'
+ document.title=en?description.dataset.titleEn:pageTitle
+ description.content=en?description.dataset.descriptionEn:descriptionPT
+ $('#lang').innerHTML=en?'<b>PT /</b> EN':'PT <b>/ EN</b>'
+ $('#lang').setAttribute('aria-label',t('PT / EN · Mudar para inglês','PT / EN · Switch to Portuguese'))
+ dialog.setAttribute('aria-label',t('Visualização','Media viewer'))
+ $('#close').setAttribute('aria-label',t('Fechar','Close'))
+ all('body [data-en]').forEach(el=>el.innerHTML=en?el.dataset.en:el.dataset.pt)
+ all('.album img[data-photo]').forEach(img=>img.alt=photoAlt(+img.dataset.photo))
+ render()
+}
+$('#lang').onclick=()=>{
+ en=!en
+ try{sessionStorage.setItem('pa-language',en?'en':'pt')}catch{}
+ localize()
+}
 if($('#grid')){
  const initialTab=new URLSearchParams(location.search).get('aba')
  filter=Math.max(0,['filmes','verticais','fotografia'].indexOf(initialTab))
 }
-let savedLang;try{savedLang=sessionStorage.getItem('pa-language')}catch{}
-if(savedLang==='en')$('#lang').click();else render()
+try{en=sessionStorage.getItem('pa-language')==='en'}catch{}
+localize()
 let io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');io.unobserve(e.target)}}),{rootMargin:'0px 0px 60px'})
 all('.reveal').forEach(el=>{if(!motion.matches)el.classList.add('waiting');io.observe(el)})
