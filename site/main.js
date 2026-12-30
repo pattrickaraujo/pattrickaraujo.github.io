@@ -62,26 +62,80 @@ const credits=n=>n===76?t('Centro de convenções · Brava Filmes','Convention c
  [58,59].includes(n)?t('Produtor · Brava Filmes','Producer · Brava Filmes'):[31,24].includes(n)?t('Fotografia de frota · Brava Filmes','Fleet photography · Brava Filmes'):n===64?t('Documentário','Documentary'):n===55?t('Bastidores','Behind the scenes'):n===66?t('Cobertura de evento','Event coverage'):n>=54?t('Audiovisual','Film'):t('Fotografia','Photography')
 const reel=document.body.dataset.page==="sobre"?[25,67,31,62,12,22,21,54,73,60]:[25,67,53,62,12,22,31,21,54,73,41,60],strip=$('#strip')
 const visiblePreviews=new Set()
+const previewState=new WeakMap()
+const previewsBlocked=()=>document.hidden||dialog.open||motion.matches
+function prepareClip(v){
+ if(v.hasAttribute('src')||!v.isConnected||previewsBlocked())return
+ v.preload='auto'
+ v.src=v.dataset.clip
+}
+function playClip(v){
+ const state=previewState.get(v)
+ if(!state||!visiblePreviews.has(v)||previewsBlocked())return
+ prepareClip(v)
+ v.muted=true
+ if(!v.paused||state.pending||v.error)return
+ const attempt=v.play()
+ state.pending=attempt
+ attempt.catch(()=>{
+  if(state.pending===attempt&&v.paused)v.classList.remove('live')
+ }).finally(()=>{if(state.pending===attempt)state.pending=null})
+}
 function syncPreviews(){
- const blocked=document.hidden||dialog.open||motion.matches
  for(const v of visiblePreviews){
-  if(blocked){v.pause();if(motion.matches)v.classList.remove('live');continue}
-  if(!v.hasAttribute('src'))v.src=v.dataset.clip
-  v.muted=true
-  if(v.paused)v.play().catch(()=>v.classList.remove('live'))
+  if(previewsBlocked()){
+   v.pause()
+   if(motion.matches)v.classList.remove('live')
+  }else playClip(v)
  }
 }
+// Prepare nearby clips without playing offscreen videos.
+const preloadObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.isIntersecting)prepareClip(entry.target)
+ }
+},{rootMargin:'850px 300px'})
 const previewObserver=new IntersectionObserver(entries=>{
  for(const entry of entries){
-  const v=entry.target
-  if(entry.isIntersecting&&entry.intersectionRatio>=.12&&v.isConnected)visiblePreviews.add(v)
-  else{visiblePreviews.delete(v);v.pause()}
+  const v=entry.target,state=previewState.get(v)
+  if(!state||!v.isConnected)continue
+  if(entry.isIntersecting){
+   visiblePreviews.add(v)
+   state.since=performance.now()
+   state.retries=0
+   playClip(v)
+  }else{
+   visiblePreviews.delete(v)
+   state.pending=null
+   v.pause()
+  }
  }
- syncPreviews()
-},{threshold:[0,.12]})
+})
+// Recover from interrupted loads without continuously retrying blocked autoplay.
+setInterval(()=>{
+ if(previewsBlocked())return
+ for(const v of visiblePreviews){
+  const s=previewState.get(v)
+  if(!s||s.retries>=2||performance.now()-s.since<3500)continue
+  s.since=performance.now()
+  if(v.currentTime!==s.position&&!v.paused&&!v.error){
+   s.position=v.currentTime
+   s.retries=0
+   continue
+  }
+  s.retries++
+  if(v.error||(!v.paused&&s.retries===2)){
+   s.pending=null
+   v.load()
+  }
+  playClip(v)
+ }
+},1500)
 function clearClips(root){
  root.querySelectorAll('video').forEach(v=>{
-  previewObserver.unobserve(v);visiblePreviews.delete(v);v.pause();v.removeAttribute('src');v.load()
+  preloadObserver.unobserve(v);previewObserver.unobserve(v)
+  visiblePreviews.delete(v);previewState.delete(v)
+  v.pause();v.removeAttribute('src');v.load()
  })
 }
 function watchClips(root){
@@ -89,16 +143,22 @@ function watchClips(root){
   const n=Number(b.dataset.id)
   if(n<54)return
   const v=document.createElement('video')
+  previewState.set(v,{pending:null,position:0,retries:0,since:0})
   v.defaultMuted=true;v.muted=true;v.playsInline=true;v.loop=true;v.preload='none'
   v.dataset.clip='site/clip'+n+'.mp4?v=hd'
   v.setAttribute('aria-hidden','true')
   v.onplaying=()=>v.classList.add('live')
+  v.oncanplay=()=>playClip(v)
   v.onerror=()=>v.classList.remove('live')
   b.querySelector('.frame img').after(v)
+  preloadObserver.observe(v)
   previewObserver.observe(v)
  })
 }
 document.addEventListener('visibilitychange',syncPreviews)
+window.addEventListener('pageshow',syncPreviews)
+window.addEventListener('online',syncPreviews)
+document.addEventListener('touchend',syncPreviews,{passive:true})
 motion.addEventListener('change',syncPreviews)
 new MutationObserver(syncPreviews).observe(dialog,{attributes:true,attributeFilter:['open']})
 function hero(){
