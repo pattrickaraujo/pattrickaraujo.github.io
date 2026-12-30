@@ -178,3 +178,13 @@ body[data-page=index] .tile:is(:hover,:focus-visible) .frame{opacity:1}
  .screening .duet .caption{font-size:15px}
  #grid .screening .duet button small{font-size:12px}
 }
+
+#trabalhos>h1{letter-spacing:-.045em;word-spacing:.07em}
+#trabalhos>h1 i{letter-spacing:-.04em}
+#trabalhos .intro{max-width:42em}
+#trabalhos .intro-short{display:none}
+@media(max-width:750px){
+ #trabalhos .intro{max-width:21em;font-size:clamp(15px,4.35vw,17px)}
+ #trabalhos .intro-long{display:none}
+ #trabalhos .intro-short{display:inline}
+}
