@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],nu
 let en=false,filter=0,topic=0,offset=0,mode='',index=0,sequence=[]
 const t=(pt,eng)=>en?eng:pt,motion=matchMedia('(prefers-reduced-motion:reduce)'),dialog=$('dialog'),view=$('#viewer')
 const photos=['Vitor Born','Instituto Vitta Corpus','Be Serena','Be Serena','Débora Vitória','DJ Thomás','Chá revelação','Thaily Semensato','Rodolpho Rodrigo','Cointreau × Casa da Bebida','Corpo Bueno','Stephan Araújo','Teatro Goiânia','Rincon','Rincon','Copa HB20','Casa Morumbi','Casa Morumbi','Cavalo','Porsche Cup','Porsche Cup','Sousa Andrade','Vale da Lua','Voar Aviation','Parapent Formosa','Parapent Formosa','São Paulo','Natal','1008 Restaurante','Recife','Voar Aviation']
-const films=['DJ Thomás','Ulla TM','Borges Landeiro','CMO · UNA Areião','Unimed Cerrado I','Unimed Cerrado II','Copa HB20 · Uli Dias','Auro · Consciente','Débora Vitória - DNA do Goiás','DJ Vitor · Deboxe Friends','Verus Imobiliária','Epic City','Imersão UNA · Lorem','Porsche Cup · D4U','Portugal 587','Instituto de Longevidade','Ana Capri × Flamboyant','Grá Rooftop × Iódice','Llamenina','Be Serena','CICO Parapent','Vivêre Bela Vista']
+const films=['DJ Thomás','Ulla TM','Borges Landeiro','CMO · UNA Areião','Unimed Cerrado I','Unimed Cerrado II','Copa HB20 · Uli Dias','Auro · Consciente','Débora Vitória - DNA do Goiás','DJ Vitor · Deboxe Friends','Verus Imobiliária','Epic City','Imersão UNA · Lorem','Porsche Cup · D4U','Portugal 587','Instituto de Longevidade','Ana Capri × Flamboyant','Grá Rooftop × Iódice','Llamenina','Be Serena','CICO Parapent','Vivêre Bela Vista','Hotel Nacional · Rio de Janeiro']
 const series=[
  ['Em','suspensão','In','flight',[[25],[26,28],[31,24]]],
  ['Na','pista','On','track',[[21],[20,16],[14,15,30]]],
@@ -31,7 +31,7 @@ function photoEssay(){
 }
 const cinema=[
  ['Unimed','Cerrado','Unimed','Cerrado',[[58],[59]]],
- ['Quem faz a','cidade','City','makers',[[64],[66]]],
+ ['Quem faz a','cidade','City','makers',[[76],[64],[66]]],
  ['Linhas e','espaços','Lines and','spaces',[[65],[61],[56]]]
 ]
 const shorts=[
@@ -57,7 +57,7 @@ function screening(chapters){
 const wide=sequenceOf(cinema),vertical=sequenceOf(shorts),pics=sequenceOf(series),groups=[wide,vertical,pics]
 const label=n=>n===53?'Patrick Araújo':n===42?t('Bastidores','Behind the scenes'):n<32?photos[n-1]:films[n-54]
 const editors={57:'Lucas Santana e Samuel',60:'Lucas Santana',62:'Ewerthon'}
-const credits=n=>editors[n]?t('Edição · '+editors[n],'Edited by · '+editors[n].replace(' e ',' and ')):
+const credits=n=>n===76?t('Centro de convenções · Brava Filmes','Convention center · Brava Filmes'):editors[n]?t('Edição · '+editors[n],'Edited by · '+editors[n].replace(' e ',' and ')):
  n===70?t('Realização','Produced by')+' · Pupila Filmes + Patrick Araújo':
  [58,59].includes(n)?t('Produtor · Brava Filmes','Producer · Brava Filmes'):[31,24].includes(n)?t('Fotografia de frota · Brava Filmes','Fleet photography · Brava Filmes'):n===64?t('Documentário','Documentary'):n===55?t('Bastidores','Behind the scenes'):n===66?t('Cobertura de evento','Event coverage'):n>=54?t('Audiovisual','Film'):t('Fotografia','Photography')
 const reel=document.body.dataset.page==="sobre"?[25,67,31,62,12,22,21,54,73,60]:[25,67,53,62,12,22,31,21,54,73,41,60],strip=$('#strip')
